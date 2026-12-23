@@ -1,0 +1,8 @@
+node_modules/
+.next/
+dist-server/
+storage/
+.env
+aarna-build.log
+.aarna-build.lock
+*.tsbuildinfo

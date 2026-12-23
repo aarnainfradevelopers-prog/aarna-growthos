@@ -1,0 +1,48 @@
+{
+  "name": "aarna-crm",
+  "private": true,
+  "version": "3.9.0",
+  "description": "Aarna CRM — one Next.js app (CRM screens and API) on PostgreSQL / Supabase.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "node scripts/build.mjs",
+    "postinstall": "node scripts/build.mjs --soft",
+    "start": "node server.js",
+    "start:next": "next start",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "db:setup": "node dist-server/bin/setup-db.js",
+    "create-admin": "node dist-server/bin/create-admin.js",
+    "cron": "node dist-server/bin/cron.js",
+    "test": "node scripts/build.mjs --server-only && node test/integration.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "next": "^15.5.7",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "framer-motion": "^11.18.2",
+    "lucide-react": "^0.460.0",
+    "@fontsource/inter": "^5.1.0",
+    "pg": "^8.13.1",
+    "tailwindcss": "^3.4.15",
+    "postcss": "^8.5.23",
+    "autoprefixer": "^10.4.20",
+    "typescript": "~5.8.3",
+    "@types/node": "^22.9.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/pg": "^8.11.10"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^10.0.6",
+    "sharp": "^0.35.5"
+  },
+  "overrides": {
+    "postcss": "$postcss",
+    "postcss-selector-parser": "^7.1.6",
+    "sharp": "^0.35.5"
+  }
+}

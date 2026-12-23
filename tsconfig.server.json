@@ -1,0 +1,17 @@
+{
+  "//": "Compiles the API code on its own to dist-server/ for the command-line tools (npm run db:setup, create-admin, cron).",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "dist-server",
+    "rootDir": "src/server",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "sourceMap": false,
+    "types": ["node"]
+  },
+  "include": ["src/server"],
+  "exclude": ["src/server/next/startup.ts"]
+}

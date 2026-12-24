@@ -43,6 +43,7 @@ export function buildRouter(): Router {
   r.public('GET', '/hooks/google-ads/{token}', Integrations.googleReceive);
   r.public('POST', '/hooks/google-ads/{token}', Integrations.googleReceive);
   r.public('GET', '/feeds/opv/{token}/listings', Integrations.opvFeed);
+  r.public('GET', '/feeds/{channel}/{token}/listings', Integrations.opvFeed);
   // campaigns: tracking, unsubscribe and provider callbacks
   r.public('GET', '/t/o/{token}', Campaigns.trackOpen);
   r.public('GET', '/t/c/{token}', Campaigns.trackClick);

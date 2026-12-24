@@ -1,7 +1,11 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  outputFileTracingRoot: path.dirname(fileURLToPath(import.meta.url)),
   // Native / optional server modules are loaded at run time, not bundled.
   serverExternalPackages: ['pg', 'nodemailer'],
   images: { unoptimized: true },

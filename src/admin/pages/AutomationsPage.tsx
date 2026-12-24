@@ -39,7 +39,7 @@ const STEPS: Record<StepType, { label: string; icon: ReactNode }> = {
   assign: { label: 'Assign To', icon: <UserCheck className="h-4 w-4" aria-hidden /> },
 };
 const WAIT_UNITS = [['1', 'Minutes'], ['60', 'Hours'], ['1440', 'Days']] as const;
-const LEAD_CHANNELS = [['manual', 'Added By Staff'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['whatsapp', 'WhatsApp'], ['99acres', '99acres'], ['magicbricks', 'MagicBricks'], ['housing', 'Housing.com'], ['nobroker', 'NoBroker'], ['squareyards', 'Square Yards'], ['opv', 'OPV Website'], ['google_ads', 'Google Ads'], ['linkedin', 'LinkedIn']];
+const LEAD_CHANNELS = [['manual', 'Added By Staff'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['whatsapp', 'WhatsApp'], ['99acres', '99acres'], ['magicbricks', 'MagicBricks'], ['housing', 'Housing.com'], ['nobroker', 'NoBroker'], ['squareyards', 'Square Yards'], ['justdial', 'Justdial'], ['opv', 'OPV Website'], ['opvairealtytech', 'OPV AI Realty Tech'], ['aarnainfra', 'Aarna Infra Website'], ['google_ads', 'Google Ads'], ['linkedin', 'LinkedIn']];
 
 interface TriggerConfig { source_ids?: number[]; channels?: string[]; project_ids?: number[]; stage_id?: number; days?: number; continue_when_closed?: boolean }
 interface Automation { id: number; name: string; description: string | null; trigger_type: Trigger; trigger_config: TriggerConfig; steps: Step[]; enabled: number; runs: number; active_runs: number; failed_runs: number; created_by_name: string | null; created_at: string; updated_at: string }

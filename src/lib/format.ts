@@ -1,7 +1,7 @@
 export function humanize(s: string | null | undefined): string {
   if (!s) return '';
   // Title Case: every word capitalised ("Agreement Signed", "Home Loan").
-  return s.replace(/[_-]+/g, ' ').split(' ').map((w, i) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return s.replace(/[_-]+/g, ' ').split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });

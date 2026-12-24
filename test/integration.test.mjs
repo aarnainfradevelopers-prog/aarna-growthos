@@ -90,7 +90,7 @@ try {
     const health = await admin.get('/health');
     assert.equal(health.status, 200);
     assert.equal(health.data.database, 'connected');
-    assert.equal(health.data.schema, 'crm-9', 'the database comes from database/aarna_crm.sql');
+    assert.equal(health.data.schema, 'crm-10', 'the database comes from database/aarna_crm.sql');
     assert.equal((await admin.get('/admin/leads')).status, 401);
     const me = await admin.login('owner@test.local', PASS);
     assert.equal(me.user.role, 'super_admin');
@@ -621,9 +621,18 @@ try {
 
   await step('site visit images: upload, gallery, own vs all access, secure files, filters, edit & delete', async () => {
     const fs = await import('node:fs');
-    // A real (tiny) PNG and JPEG header — the server reads the format and size from the bytes, never from the client.
-    const png = (w, h) => { const b = Buffer.alloc(64); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b; };
-    const jpeg = (w, h) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255, 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    // When the optional `sharp` package is installed the server decodes and re-encodes every photo to WebP (with a
+    // thumbnail), so generate real images; otherwise tiny header stubs exercise the pure-JS header parser.
+    let sharp = null;
+    try { sharp = (await import('sharp')).default; } catch { /* optional */ }
+    const png = async (w, h) => {
+      if (sharp) return sharp({ create: { width: w, height: h, channels: 3, background: { r: 100, g: 50, b: 50 } } }).png().toBuffer();
+      const b = Buffer.alloc(64); Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b); b.writeUInt32BE(13, 8); b.write('IHDR', 12, 'ascii'); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); return b;
+    };
+    const jpeg = async (w, h) => {
+      if (sharp) return sharp({ create: { width: w, height: h, channels: 3, background: { r: 50, g: 100, b: 50 } } }).jpeg().toBuffer();
+      return Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, 0xff, 0xc0, 0x00, 0x11, 0x08, h >> 8, h & 255, w >> 8, w & 255, 0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    };
     const mk = async (name, email, role) => { ok(await admin.post('/admin/users', { name, email, password: PASS, role_id: await roleId(role) })); const c = client(); await c.login(email, PASS); return c; };
     const asha = await mk('Asha Marketing', 'asha.m@test.local', 'marketing');
     const vikas = await mk('Vikas Marketing', 'vikas.m@test.local', 'marketing');
@@ -645,15 +654,15 @@ try {
     const a1 = ok(await asha.post('/admin/visit-albums', { project_id: ids.project, visit_date: today, customer_name: 'Rohit Shah', description: 'Showed east-facing plots and the clubhouse.' }));
     assert.equal(a1.employee_name, 'Asha Marketing', 'the employee is always the signed-in uploader');
     assert.equal(a1.can_edit, true);
-    let r = await upload(asha, a1.id, jpeg(2048, 1536), png(480, 360));
+    let r = await upload(asha, a1.id, await jpeg(2048, 1536), await png(480, 360));
     assert.equal(r.status, 200, JSON.stringify(r.data));
     assert.deepEqual([r.data.width, r.data.height], [2048, 1536]);
     const p1 = r.data.id;
-    const p2 = (await upload(asha, a1.id, png(1200, 900), null, 'gate.png')).data.id;
+    const p2 = (await upload(asha, a1.id, await png(1200, 900), null, 'gate.png')).data.id;
     r = await upload(asha, a1.id, Buffer.from('<script>alert(1)</script>'), null);
     assert.equal(r.status, 422, 'non-images are refused by content, whatever the name');
     const a2 = ok(await vikas.post('/admin/visit-albums', { project_id: ids.project, visit_date: '2026-09-15', description: 'Model villa visit' }));
-    await upload(vikas, a2.id, jpeg(800, 600), null);
+    await upload(vikas, a2.id, await jpeg(800, 600), null);
 
     // Own vs all
     let g = ok(await asha.get('/admin/visit-albums'));
@@ -668,10 +677,10 @@ try {
     assert.equal((await fetch(`${base}/api/admin/visit-photos/${p1}/full`)).status, 401, 'never public');
     const full = await img(asha, p1, 'full');
     assert.equal(full.status, 200);
-    assert.equal(full.headers.get('content-type'), 'image/jpeg');
+    assert.equal(full.headers.get('content-type'), sharp ? 'image/webp' : 'image/jpeg');
     assert.match(full.headers.get('cache-control'), /private/i);
-    assert.equal((await img(asha, p1, 'thumb')).headers.get('content-type'), 'image/png');
-    assert.equal((await img(asha, p2, 'thumb')).headers.get('content-type'), 'image/png', 'no thumbnail → the image itself');
+    assert.equal((await img(asha, p1, 'thumb')).headers.get('content-type'), sharp ? 'image/webp' : 'image/png');
+    assert.equal((await img(asha, p2, 'thumb')).headers.get('content-type'), sharp ? 'image/webp' : 'image/png', 'no thumbnail → the image itself');
 
     // Management: sees everything, filters, cannot change anything or upload
     g = ok(await boss.get('/admin/visit-albums'));
@@ -698,7 +707,7 @@ try {
     const store = path.join(process.env.STORAGE_DIR, 'site-visit-photos');
     const before = files(store).length;
     ok(await mgr.del(`/admin/visit-albums/${a2.id}`));
-    assert.equal(files(store).length, before - 1, 'deleting an upload removes its files');
+    assert.equal(files(store).length, before - (sharp ? 2 : 1), 'deleting an upload removes its files');
     assert.equal((await boss.get(`/admin/visit-albums/${a2.id}`)).status, 404);
     assert.ok(ok(await admin.get('/admin/audit-logs?module=visit_photos')).total >= 5);
   });
@@ -722,7 +731,7 @@ try {
       await ravi.login('ravi@test.local', PASS);
       assert.equal((await ravi.get('/admin/integrations')).status, 403);
       let list = ok(await admin.get('/admin/integrations')).items;
-      assert.equal(list.length, 12);
+      assert.equal(list.length, 15);
       assert.ok(list.every((i) => i.status === 'not_configured'), 'nothing is shown as connected before it is');
 
       // ---- 99acres push URL

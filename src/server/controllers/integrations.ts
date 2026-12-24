@@ -6,7 +6,7 @@ import { HANDLED, sendJson, type Req } from '../core/http.js';
 import { hit } from '../core/rateLimiter.js';
 import * as ListQuery from '../services/listQuery.js';
 import {
-  CHANNELS, CHANNEL_LABEL, DEFAULT_GRAPH_VERSION, META_CHANNELS, allIntegrations, getIntegration, isChannel, isPush, markError, markEvent,
+  CHANNELS, CHANNEL_LABEL, DEFAULT_GRAPH_VERSION, META_CHANNELS, allIntegrations, getIntegration, isChannel, isPush, isWeb, markError, markEvent,
   newToken, publicBase, requiredMissing, safeEqual, saveIntegration, statusOf, validMetaSignature, type Channel, type Integration,
 } from '../services/integrations.js';
 import { MAPPABLE, fingerprint, flatten, intake, mapRecord, parseCsv, recordsOf, type IntakeResult } from '../services/leadIntake.js';
@@ -16,9 +16,9 @@ import { DEFAULT_LINKEDIN_VERSION, opvListings, readGoogleLead, receiveGoogleLea
 /**
  * Lead Integrations (Settings › Integrations) and the public webhook endpoints the providers call:
  *   GET/POST /api/hooks/meta                          Facebook & Instagram Lead Ads, WhatsApp (one Meta app)
- *   GET/POST /api/hooks/portals/{channel}/{token}     99acres, MagicBricks, Housing.com, NoBroker, Square Yards
- *   GET/POST /api/hooks/web/opv/{token}               enquiry forms on the OPV website (sent by its server)
- *   GET      /api/feeds/opv/{token}/listings          available units for the OPV website (read by its server)
+ *   GET/POST /api/hooks/portals/{channel}/{token}     99acres, MagicBricks, Housing.com, NoBroker, Square Yards, Justdial
+ *   GET/POST /api/hooks/web/{channel}/{token}         enquiry forms on OPV Website, OPV AI Realty Tech, Aarna Infra Website
+ *   GET      /api/feeds/{channel}/{token}/listings    available units for each website (read by its server)
  *   GET/POST /api/hooks/google-ads/{token}            Google Ads lead forms (with the form's webhook key)
  */
 
@@ -62,10 +62,10 @@ async function view(i: Integration, ctx: { meta: Integration | null; fb: Integra
     out.secrets = { access_token: mask(i.secrets.access_token), client_secret: mask(i.secrets.client_secret), refresh_token: mask(i.secrets.refresh_token) };
   } else if (isPush(i.channel)) {
     Object.assign(st, { field_map: s.field_map ?? {} });
-    out.push_url = i.secrets.push_token ? `${ctx.base}/api/hooks/${i.channel === 'opv' ? 'web' : 'portals'}/${i.channel}/${i.secrets.push_token}` : null;
-    if (i.channel === 'opv') {
+    out.push_url = i.secrets.push_token ? `${ctx.base}/api/hooks/${isWeb(i.channel) ? 'web' : 'portals'}/${i.channel}/${i.secrets.push_token}` : null;
+    if (isWeb(i.channel)) {
       Object.assign(st, { publish_listings: !!s.publish_listings, feed_prices: !!s.feed_prices, feed_project_ids: s.feed_project_ids ?? [] });
-      out.feed_url = s.publish_listings && i.secrets.feed_token ? `${ctx.base}/api/feeds/opv/${i.secrets.feed_token}/listings` : null;
+      out.feed_url = s.publish_listings && i.secrets.feed_token ? `${ctx.base}/api/feeds/${i.channel}/${i.secrets.feed_token}/listings` : null;
     }
   }
   return out;
@@ -165,7 +165,7 @@ export async function save(req: Req) {
     const rt = sec('refresh_token');
     if (rt !== undefined) rt.length < 30 || /\s/.test(rt) ? (errors.refresh_token = 'Paste The Full Refresh Token.') : ((secrets.refresh_token = rt), (credentialChanged = true));
   } else if (isPush(channel)) {
-    if (channel === 'opv') {
+    if (isWeb(channel)) {
       if (s.publish_listings !== undefined) settings.publish_listings = !!s.publish_listings;
       if (s.feed_prices !== undefined) settings.feed_prices = !!s.feed_prices;
       if (s.feed_project_ids !== undefined) {
@@ -275,9 +275,9 @@ export async function rotate(req: Req) {
     await Audit.log('updated', 'integrations', channel, 'Generated A New Webhook URL And Key For Google Ads Lead Forms');
     return index(req);
   }
-  if (channel === 'opv' && ((await req.json().catch(() => ({}))) as Record<string, unknown>).what === 'feed') {
+  if (isWeb(channel) && ((await req.json().catch(() => ({}))) as Record<string, unknown>).what === 'feed') {
     await saveIntegration(channel, { secrets: { feed_token: newToken() }, userId: currentUser()!.id });
-    await Audit.log('updated', 'integrations', channel, 'Generated A New Listings Feed URL For The OPV Website');
+    await Audit.log('updated', 'integrations', channel, `Generated A New Listings Feed URL For ${CHANNEL_LABEL[channel]}`);
     return index(req);
   }
   if (channel !== 'meta' && !isPush(channel)) throw HttpError.notFound('Action');
@@ -517,10 +517,12 @@ export async function googleReceive(req: Req) {
   return {}; // Google expects HTTP 200 with an empty JSON object
 }
 
-/** Listings for the OPV website, read by the website's own server with the private feed token. */
+/** Listings for a company website (opv, opvairealtytech, aarnainfra), read by the website's own server with the private feed token. */
 export async function opvFeed(req: Req) {
-  await hit(`feed:opv:${req.ip()}`, 120, 60, 'Too many requests.');
-  const integ = await getIntegration('opv');
+  const channel = req.params.channel || 'opv';
+  if (!isWeb(channel)) throw new HttpError(404, 'Feed Not Found.');
+  await hit(`feed:${channel}:${req.ip()}`, 120, 60, 'Too many requests.');
+  const integ = await getIntegration(channel);
   if (!integ?.secrets.feed_token || !integ.settings.publish_listings || !safeEqual(req.params.token, integ.secrets.feed_token)) throw new HttpError(404, 'Feed Not Found.');
   const data = await opvListings(!!integ.settings.feed_prices, Array.isArray(integ.settings.feed_project_ids) ? integ.settings.feed_project_ids.map(Number) : null);
   req.res.setHeader('Cache-Control', 'private, max-age=300');

@@ -10,9 +10,9 @@ import { notify, usersWith } from '../core/notifier.js';
  *  - facebook    Facebook Lead Ads of one Page (Page id + Page access token).
  *  - instagram   Instagram Lead Ads, delivered by Meta through the same Page (the Instagram account linked to it).
  *  - whatsapp    WhatsApp Business Platform (Cloud API): phone number id, WhatsApp Business Account id, access token.
- *  - portals     99acres, MagicBricks, Housing.com, NoBroker, Square Yards push enquiries to a private URL with a secret token.
- *  - opv         the company's own website (https://www.opvairealtytech.com/): its server pushes form enquiries to a private URL
- *                and can read a private listings feed of available units.
+ *  - portals     99acres, MagicBricks, Housing.com, NoBroker, Square Yards and Justdial push enquiries to a private URL with a secret token.
+ *  - websites    opv (openplotsandvillas.com), opvairealtytech (opvairealtytech.com) and aarnainfra (aarnainfradevelopers.in):
+ *                each website's server pushes form enquiries to its own private URL and can read a private listings feed.
  *  - google_ads  Google Ads lead forms (Search, YouTube, Discovery / Demand Gen): Google posts each lead to a private
  *                webhook URL with the key configured on the form.
  *  - linkedin    LinkedIn Lead Gen Forms, pulled from the Lead Sync API every 15 minutes for one ad account.
@@ -20,27 +20,31 @@ import { notify, usersWith } from '../core/notifier.js';
  * configured credentials, "Receiving" only after a real enquiry was processed. Nothing is ever assumed.
  */
 export const META_CHANNELS = ['facebook', 'instagram', 'whatsapp'] as const;
-export const PORTALS = ['99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards'] as const;
-/** Channels that push enquiries to a private URL (portals and the company website). */
-export const PUSH_CHANNELS = [...PORTALS, 'opv'] as const;
+export const PORTALS = ['99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards', 'justdial'] as const;
+export const WEB_CHANNELS = ['opv', 'opvairealtytech', 'aarnainfra'] as const;
+/** Channels that push enquiries to a private URL (portals and the company websites). */
+export const PUSH_CHANNELS = [...PORTALS, ...WEB_CHANNELS] as const;
 export const AD_CHANNELS = ['google_ads', 'linkedin'] as const;
-export const CHANNELS = ['meta', ...META_CHANNELS, ...AD_CHANNELS, 'opv', ...PORTALS] as const;
+export const CHANNELS = ['meta', ...META_CHANNELS, ...AD_CHANNELS, ...WEB_CHANNELS, ...PORTALS] as const;
 export type Channel = (typeof CHANNELS)[number];
 /** Sending providers used by Campaigns (stored like integrations, never listed on the Lead Integrations screen). */
 export type SenderChannel = 'msg91' | 'bland';
 export const isChannel = (c: string): c is Channel => (CHANNELS as readonly string[]).includes(c);
-/** Channels that push enquiries to a private URL: the property portals and the OPV website. */
+export const isWeb = (c: string): c is (typeof WEB_CHANNELS)[number] => (WEB_CHANNELS as readonly string[]).includes(c);
+/** Channels that push enquiries to a private URL: the property portals and the company websites. */
 export const isPush = (c: string): c is (typeof PUSH_CHANNELS)[number] => (PUSH_CHANNELS as readonly string[]).includes(c);
 
 export const CHANNEL_LABEL: Record<Channel, string> = {
   meta: 'Meta App', facebook: 'Facebook Lead Ads', instagram: 'Instagram Lead Ads', whatsapp: 'WhatsApp Business',
-  '99acres': '99acres', magicbricks: 'MagicBricks', housing: 'Housing.com', nobroker: 'NoBroker', squareyards: 'Square Yards',
-  opv: 'OPV Website', google_ads: 'Google Ads Lead Forms', linkedin: 'LinkedIn Lead Gen Forms',
+  '99acres': '99acres', magicbricks: 'MagicBricks', housing: 'Housing.com', nobroker: 'NoBroker', squareyards: 'Square Yards', justdial: 'Justdial',
+  opv: 'OPV Website', opvairealtytech: 'OPV AI Realty Tech', aarnainfra: 'Aarna Infra Website',
+  google_ads: 'Google Ads Lead Forms', linkedin: 'LinkedIn Lead Gen Forms',
 };
-/** Lead source each channel files its leads under (created by migration 003 when missing). */
+/** Lead source each channel files its leads under. */
 export const SOURCE_NAME: Record<Exclude<Channel, 'meta'>, string> = {
   facebook: 'Facebook', instagram: 'Instagram', whatsapp: 'WhatsApp', '99acres': '99acres', magicbricks: 'MagicBricks', housing: 'Housing.com', nobroker: 'NoBroker',
-  squareyards: 'Square Yards', opv: 'OPV Website', google_ads: 'Google Ads', linkedin: 'LinkedIn',
+  squareyards: 'Square Yards', justdial: 'Justdial', opv: 'OPV Website', opvairealtytech: 'OPV AI Realty Tech', aarnainfra: 'Aarna Infra Website',
+  google_ads: 'Google Ads', linkedin: 'LinkedIn',
 };
 export const DEFAULT_GRAPH_VERSION = 'v25.0';
 

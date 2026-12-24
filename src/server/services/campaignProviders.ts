@@ -23,14 +23,14 @@ let transport: MailTransport | null | undefined;
 export function setMailTransport(t: MailTransport | null | undefined): void {
   transport = t;
 }
-export const emailReady = () => !!(transport || (config.mail.host && config.mail.from));
+export const emailReady = () => !!(transport || (config.mail.host && config.mail.from && (!config.mail.user || config.mail.password)));
 
 async function mailer(): Promise<MailTransport> {
   if (transport) return transport;
-  if (!config.mail.host || !config.mail.from) throw new ProviderError('E-Mail Is Not Set Up: Add SMTP_HOST, SMTP_USER, SMTP_PASSWORD And MAIL_FROM To The Server Settings.');
+  if (!config.mail.host || !config.mail.from || (config.mail.user && !config.mail.password)) throw new ProviderError('E-Mail Is Not Set Up: Add SMTP_HOST, SMTP_USER, SMTP_PASSWORD And MAIL_FROM To The Server Settings.');
   const mod: any = await import('nodemailer' as string).catch(() => null);
   if (!mod) throw new ProviderError('E-Mail Needs The nodemailer Package: Run npm install On The Server.');
-  transport = (mod.default ?? mod).createTransport({ host: config.mail.host, port: config.mail.port, secure: config.mail.port === 465, auth: { user: config.mail.user, pass: config.mail.password }, pool: true, maxConnections: 3 });
+  transport = (mod.default ?? mod).createTransport({ host: config.mail.host, port: config.mail.port, secure: config.mail.port === 465, ...(config.mail.user ? { auth: { user: config.mail.user, pass: config.mail.password } } : {}), pool: true, maxConnections: 3 });
   return transport!;
 }
 

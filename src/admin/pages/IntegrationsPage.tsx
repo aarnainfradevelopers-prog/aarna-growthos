@@ -18,7 +18,7 @@ import { cn } from '@/lib/cn';
 import { DuplicatesPanel } from './DuplicatesPage';
 
 // ------------------------------------------------------------------ types
-type Channel = 'meta' | 'facebook' | 'instagram' | 'whatsapp' | '99acres' | 'magicbricks' | 'housing' | 'nobroker' | 'squareyards' | 'opv' | 'google_ads' | 'linkedin';
+type Channel = 'meta' | 'facebook' | 'instagram' | 'whatsapp' | '99acres' | 'magicbricks' | 'housing' | 'nobroker' | 'squareyards' | 'justdial' | 'opv' | 'opvairealtytech' | 'aarnainfra' | 'google_ads' | 'linkedin';
 type Status = 'not_configured' | 'disabled' | 'not_verified' | 'connected' | 'waiting' | 'receiving' | 'error';
 interface Integration {
   channel: Channel; label: string; enabled: boolean; status: Status; missing: string[];
@@ -30,11 +30,18 @@ interface Integration {
 }
 interface IndexData { items: Integration[]; base_url: string; site_url_set: boolean; encrypted: boolean; mappable: string[] }
 
-const PORTALS: Channel[] = ['99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards'];
-/** Channels that push enquiries to a private URL (portals and the OPV website). */
-const PUSH: Channel[] = [...PORTALS, 'opv'];
+const PORTALS: Channel[] = ['99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards', 'justdial'];
+const WEB: Channel[] = ['opv', 'opvairealtytech', 'aarnainfra'];
+const WEB_DOMAIN: Partial<Record<Channel, string>> = {
+  opv: 'openplotsandvillas.com',
+  opvairealtytech: 'www.opvairealtytech.com',
+  aarnainfra: 'www.aarnainfradevelopers.in',
+};
+const isWebChannel = (c: Channel) => WEB.includes(c);
+/** Channels that push enquiries to a private URL (portals and the company websites). */
+const PUSH: Channel[] = [...PORTALS, ...WEB];
 const META: Channel[] = ['facebook', 'instagram', 'whatsapp'];
-const ADS_WEB: Channel[] = ['google_ads', 'linkedin', 'opv'];
+const ADS_WEB: Channel[] = ['google_ads', 'linkedin', ...WEB];
 
 /** Monogram tiles (no third-party logos): a quick visual key for each channel. */
 const MONO: Record<Channel, { text: string; cls: string }> = {
@@ -47,7 +54,10 @@ const MONO: Record<Channel, { text: string; cls: string }> = {
   housing: { text: 'HC', cls: 'from-violet-500 to-purple-700' },
   nobroker: { text: 'NB', cls: 'from-rose-500 to-pink-700' },
   squareyards: { text: 'SY', cls: 'from-orange-500 to-red-600' },
+  justdial: { text: 'JD', cls: 'from-orange-500 to-amber-600' },
   opv: { text: 'OPV', cls: 'from-brand-500 to-brand-800' },
+  opvairealtytech: { text: 'AI', cls: 'from-cyan-600 to-teal-800' },
+  aarnainfra: { text: 'AID', cls: 'from-amber-600 to-brand-700' },
   google_ads: { text: 'G', cls: 'from-blue-500 via-emerald-500 to-amber-400' },
   linkedin: { text: 'in', cls: 'from-sky-600 to-sky-800' },
 };
@@ -61,7 +71,10 @@ const BLURB: Record<Channel, string> = {
   housing: 'Enquiries From Housing.com, Pushed To A Private CRM Address Or Imported From Its Lead Export.',
   nobroker: 'Enquiries From NoBroker, Pushed To A Private CRM Address Or Imported From Its Lead Export.',
   squareyards: 'Enquiries From Square Yards Listings And Projects, Pushed To A Private CRM Address By Your Account Manager.',
-  opv: 'Your Website, opvairealtytech.com: Enquiry Forms Flow In With Campaign Tags, And The Site Can Show Live Available Units.',
+  justdial: 'Enquiries From Justdial Listings And Calls, Pushed To A Private CRM Address (GET/POST, JSON Or Form Data).',
+  opv: 'Your Website, openplotsandvillas.com: Enquiry Forms Flow In With Campaign Tags, And The Site Can Show Live Available Units.',
+  opvairealtytech: 'Your Website, opvairealtytech.com: Enquiry Forms Flow In With Campaign Tags, And The Site Can Show Live Available Units.',
+  aarnainfra: 'Your Website, aarnainfradevelopers.in: Enquiry Forms Flow In With Campaign Tags, And The Site Can Show Live Available Units.',
   google_ads: 'Lead Forms On Google Search, YouTube And Demand Gen Ads — Each Lead Arrives Instantly With Its Campaign.',
   linkedin: 'LinkedIn Lead Gen Forms On Sponsored Content, Pulled Every 15 Minutes With The Campaign Name.',
 };
@@ -189,20 +202,20 @@ function Channels({ focus }: { focus: Channel | null }) {
 
       <section aria-labelledby="ads-h">
         <div className="mb-2.5">
-          <h2 id="ads-h" className="font-display text-[1.02rem] font-semibold">Ads & Your Website</h2>
-          <p className="text-[0.8rem] text-ink-soft">Google Ads And LinkedIn Lead Forms, And Enquiries From opvairealtytech.com — Each Lead Keeps The Campaign That Brought It In.</p>
+          <h2 id="ads-h" className="font-display text-[1.02rem] font-semibold">Ads & Your Websites</h2>
+          <p className="text-[0.8rem] text-ink-soft">Google Ads And LinkedIn Lead Forms, Plus Separate Connections For openplotsandvillas.com, opvairealtytech.com And aarnainfradevelopers.in — Each Lead Keeps The Campaign That Brought It In.</p>
         </div>
-        <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
           {ADS_WEB.map((c) => by[c] && <ChannelCard key={c} i={by[c]} onOpen={() => setOpen(c)} />)}
         </div>
       </section>
 
       <section aria-labelledby="portal-h">
         <div className="mb-2.5">
-          <h2 id="portal-h" className="font-display text-[1.02rem] font-semibold">Property Portals</h2>
-          <p className="text-[0.8rem] text-ink-soft">Each Portal Pushes Enquiries To Its Own Private Address. Ask Your Portal Account Manager To Enable “Lead Push” / CRM Integration With It.</p>
+          <h2 id="portal-h" className="font-display text-[1.02rem] font-semibold">Property Portals & Directories</h2>
+          <p className="text-[0.8rem] text-ink-soft">Each Portal Or Directory Pushes Enquiries To Its Own Private Address. Ask Your Account Manager To Enable “Lead Push” / CRM Integration With It.</p>
         </div>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {PORTALS.map((c) => by[c] && <ChannelCard key={c} i={by[c]} onOpen={() => setOpen(c)} />)}
         </div>
       </section>
@@ -306,7 +319,7 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
     const keys = i.channel === 'meta' ? ['app_id', 'graph_version'] : i.channel === 'facebook' ? ['page_id'] : i.channel === 'whatsapp' ? ['phone_number_id', 'waba_id'] : i.channel === 'linkedin' ? ['ad_account_id', 'api_version', 'client_id'] : [];
     for (const k of keys) settings[k] = v[k] ?? '';
     if (i.channel === 'google_ads' || i.channel === 'linkedin') settings.campaign_names = Object.fromEntries(((v.campaign_rows ?? []) as [string, string][]).filter(([id, n]) => id.trim() || n.trim()).map(([id, n]) => [id.trim(), n.trim()]));
-    if (i.channel === 'opv') Object.assign(settings, { publish_listings: !!v.publish_listings, feed_prices: !!v.feed_prices });
+    if (isWebChannel(i.channel)) Object.assign(settings, { publish_listings: !!v.publish_listings, feed_prices: !!v.feed_prices });
     if (i.channel !== 'meta') for (const k of ['assign_mode', 'assign_user_id', 'assign_team_id', 'default_project_id']) settings[k] = v[k] ?? '';
     if (portal) settings.field_map = v.field_map ?? {};
     let result: IndexData | undefined;
@@ -523,11 +536,11 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
           </Section>
         )}
 
-        {i.channel === 'opv' && (
+        {isWebChannel(i.channel) && (
           <>
-            <Section title="Connect www.opvairealtytech.com" icon={<ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden />}>
+            <Section title={`Connect ${WEB_DOMAIN[i.channel] ?? i.label}`} icon={<ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden />}>
               <Steps items={[
-                <>Turn On <span className="font-medium text-ink">Receive Leads</span> And Save — The CRM Creates A Private Push URL For The Website.</>,
+                <>Turn On <span className="font-medium text-ink">Receive Leads</span> And Save — The CRM Creates A Private Push URL For {WEB_DOMAIN[i.channel] ?? i.label}.</>,
                 <>Give The URL To Your Website Developer. The Website’s <span className="font-medium text-ink">Server</span> (A Next.js API Route Or Server Action) Posts Each Enquiry Form To It — Never The Visitor’s Browser, So The Address Stays Private.</>,
                 <>Include The Page’s <code className="font-mono text-[0.74rem]">utm_source</code>, <code className="font-mono text-[0.74rem]">utm_medium</code>, <code className="font-mono text-[0.74rem]">utm_campaign</code> And <code className="font-mono text-[0.74rem]">gclid</code> So Each Lead Shows Which Campaign Brought It.</>,
               ]} />
@@ -552,7 +565,7 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
                 <div className="mt-3 space-y-2">
                   <CopyField label="Listings Feed URL" value={i.feed_url} secret hint="Read It From The Website’s Server; Results Can Be Cached For 5 Minutes." />
                   <Button size="sm" variant="quiet" icon={<RotateCw className="h-4 w-4" aria-hidden />} loading={act.busy} onClick={async () => {
-                    const r = await act.run(() => adminApi.post<IndexData>(`/integrations/opv/rotate`, { what: 'feed' }), 'New Feed URL Created.');
+                    const r = await act.run(() => adminApi.post<IndexData>(`/integrations/${i.channel}/rotate`, { what: 'feed' }), 'New Feed URL Created.');
                     if (r) onChange(r);
                   }}>Generate New Feed URL</Button>
                 </div>
@@ -561,7 +574,7 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
           </>
         )}
 
-        {portal && i.channel !== 'opv' && (
+        {portal && !isWebChannel(i.channel) && (
           <>
             <Section title={`Connect ${i.label}`} icon={<ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden />}>
               <Steps items={[
@@ -585,7 +598,7 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
           </>
         )}
 
-        {i.channel === 'opv' && <FieldMapping channel={i.channel} value={v.field_map ?? {}} onChange={(fm) => set('field_map', fm)} mappable={all.mappable} />}
+        {isWebChannel(i.channel) && <FieldMapping channel={i.channel} value={v.field_map ?? {}} onChange={(fm) => set('field_map', fm)} mappable={all.mappable} />}
 
         {assignment}
 
@@ -594,7 +607,7 @@ function ChannelDrawer({ i, all, onClose, onChange }: { i: Integration; all: Ind
           <Button type="submit" loading={busy}>Save</Button>
         </div>
       </form>
-      <ConfirmDialog open={confirmRotate} title={i.channel === 'google_ads' ? 'Generate A New Webhook URL And Key?' : 'Generate A New Push URL?'} message={`The Current Address Stops Working Immediately. ${i.channel === 'google_ads' ? 'Update Every Lead Form In Google Ads' : i.channel === 'opv' ? 'Update The Website' : `Send The New One To ${i.label}`} Straight Away.`} confirmLabel="Generate New"
+      <ConfirmDialog open={confirmRotate} title={i.channel === 'google_ads' ? 'Generate A New Webhook URL And Key?' : 'Generate A New Push URL?'} message={`The Current Address Stops Working Immediately. ${i.channel === 'google_ads' ? 'Update Every Lead Form In Google Ads' : isWebChannel(i.channel) ? `Update ${WEB_DOMAIN[i.channel] ?? 'The Website'}` : `Send The New One To ${i.label}`} Straight Away.`} confirmLabel="Generate New"
         onCancel={() => setConfirmRotate(false)} onConfirm={async () => {
           setConfirmRotate(false);
           const r = await act.run(() => adminApi.post<IndexData>(`/integrations/${i.channel}/rotate`), i.channel === 'google_ads' ? 'New Webhook URL And Key Created.' : 'New Push URL Created.');
@@ -668,8 +681,8 @@ const OUTCOME: Record<InboxRow['status'], { label: string; cls: string }> = {
 };
 const CHANNEL_OPTS = [
   { value: 'facebook', label: 'Facebook Lead Ads' }, { value: 'instagram', label: 'Instagram Lead Ads' }, { value: 'whatsapp', label: 'WhatsApp Business' },
-  { value: 'google_ads', label: 'Google Ads Lead Forms' }, { value: 'linkedin', label: 'LinkedIn Lead Gen Forms' }, { value: 'opv', label: 'OPV Website' },
-  { value: '99acres', label: '99acres' }, { value: 'magicbricks', label: 'MagicBricks' }, { value: 'housing', label: 'Housing.com' }, { value: 'nobroker', label: 'NoBroker' }, { value: 'squareyards', label: 'Square Yards' },
+  { value: 'google_ads', label: 'Google Ads Lead Forms' }, { value: 'linkedin', label: 'LinkedIn Lead Gen Forms' }, { value: 'opv', label: 'OPV Website' }, { value: 'opvairealtytech', label: 'OPV AI Realty Tech' }, { value: 'aarnainfra', label: 'Aarna Infra Website' },
+  { value: '99acres', label: '99acres' }, { value: 'magicbricks', label: 'MagicBricks' }, { value: 'housing', label: 'Housing.com' }, { value: 'nobroker', label: 'NoBroker' }, { value: 'squareyards', label: 'Square Yards' }, { value: 'justdial', label: 'Justdial' },
 ];
 const VIA: Record<string, string> = { webhook: 'Live', pull: 'Scheduled Sync', import: 'File Import', test: 'Test Data' };
 

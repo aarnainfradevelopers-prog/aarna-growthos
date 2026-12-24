@@ -23,7 +23,7 @@ const FIELD_OPTS = [
   ['name', 'Full Name'], ['first_name', 'First Name'], ['phone', 'Phone'], ['email', 'E-Mail'], ['city', 'City'],
   ['project', 'Project'], ['stage', 'Stage'], ['owner', 'Assigned Executive'], ['company', 'Company Name'],
 ].map(([value, l]) => ({ value, label: l }));
-const LEAD_CHANNELS = [['manual', 'Added By Staff'], ['facebook', 'Facebook Lead Ads'], ['instagram', 'Instagram Lead Ads'], ['whatsapp', 'WhatsApp Business'], ['99acres', '99acres'], ['magicbricks', 'MagicBricks'], ['housing', 'Housing.com'], ['nobroker', 'NoBroker'], ['squareyards', 'Square Yards'], ['opv', 'OPV Website'], ['google_ads', 'Google Ads'], ['linkedin', 'LinkedIn Lead Gen']];
+const LEAD_CHANNELS = [['manual', 'Added By Staff'], ['facebook', 'Facebook Lead Ads'], ['instagram', 'Instagram Lead Ads'], ['whatsapp', 'WhatsApp Business'], ['99acres', '99acres'], ['magicbricks', 'MagicBricks'], ['housing', 'Housing.com'], ['nobroker', 'NoBroker'], ['squareyards', 'Square Yards'], ['justdial', 'Justdial'], ['opv', 'OPV Website'], ['opvairealtytech', 'OPV AI Realty Tech'], ['aarnainfra', 'Aarna Infra Website'], ['google_ads', 'Google Ads'], ['linkedin', 'LinkedIn Lead Gen']];
 const CHANNEL_OPTS = (Object.keys(CHANNEL) as CampaignChannel[]).map((k) => ({ value: k, label: CHANNEL[k].label }));
 const asArr = (v: unknown): any[] => (Array.isArray(v) ? v : typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return []; } })() : []);
 const asObj = (v: unknown): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, any>) : typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return {}; } })() : {});

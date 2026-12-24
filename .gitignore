@@ -3,6 +3,8 @@ node_modules/
 dist-server/
 storage/
 .env
+.env.*
+!.env.example
 aarna-build.log
 .aarna-build.lock
 *.tsbuildinfo

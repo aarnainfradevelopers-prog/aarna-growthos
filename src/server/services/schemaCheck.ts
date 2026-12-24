@@ -5,13 +5,14 @@ import { getPool } from '../core/db.js';
  * and after setup that the connected database was made from that file's version, and says plainly what to do if
  * it was not. It never changes the database.
  */
-export const SCHEMA_VERSION = 'crm-9';
+export const SCHEMA_VERSION = 'crm-10';
 
 /** Earlier versions that can be upgraded in place, keeping all data: the files to run, in order. */
 export const UPGRADES: Record<string, string[]> = {
-  'crm-6': ['database/upgrade_crm-6_to_crm-7.sql', 'database/upgrade_crm-7_to_crm-8.sql', 'database/upgrade_crm-8_to_crm-9.sql'],
-  'crm-7': ['database/upgrade_crm-7_to_crm-8.sql', 'database/upgrade_crm-8_to_crm-9.sql'],
-  'crm-8': ['database/upgrade_crm-8_to_crm-9.sql'],
+  'crm-6': ['database/upgrade_crm-6_to_crm-7.sql', 'database/upgrade_crm-7_to_crm-8.sql', 'database/upgrade_crm-8_to_crm-9.sql', 'database/upgrade_crm-9_to_crm-10.sql'],
+  'crm-7': ['database/upgrade_crm-7_to_crm-8.sql', 'database/upgrade_crm-8_to_crm-9.sql', 'database/upgrade_crm-9_to_crm-10.sql'],
+  'crm-8': ['database/upgrade_crm-8_to_crm-9.sql', 'database/upgrade_crm-9_to_crm-10.sql'],
+  'crm-9': ['database/upgrade_crm-9_to_crm-10.sql'],
 };
 
 /** What to do about a database made by another version. */

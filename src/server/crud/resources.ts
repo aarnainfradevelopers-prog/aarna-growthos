@@ -256,7 +256,7 @@ export const leads: Resource = {
     priority: { col: 't.priority', kind: 'enum', values: PRIORITY }, assigned: { col: 't.assigned_to', kind: 'me' },
     kind: { col: 'st.kind', kind: 'enum', values: ['open', 'won', 'lost'] }, created: { col: 't.created_at', kind: 'range' },
     type: { col: 't.property_type', kind: 'enum', values: PROPERTY_TYPES },
-    channel: { col: 't.origin_channel', kind: 'enum', values: ['facebook', 'instagram', 'whatsapp', '99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards', 'opv', 'google_ads', 'linkedin'] },
+    channel: { col: 't.origin_channel', kind: 'enum', values: ['facebook', 'instagram', 'whatsapp', '99acres', 'magicbricks', 'housing', 'nobroker', 'squareyards', 'justdial', 'opv', 'opvairealtytech', 'aarnainfra', 'google_ads', 'linkedin'] },
     campaign: { col: 't.utm_campaign', kind: 'sql', sql: (v) => (v === 'any' ? ['t.utm_campaign IS NOT NULL', {}] : v === 'none' ? ['t.utm_campaign IS NULL', {}] : v.length <= 160 ? ['t.utm_campaign = :__x_campaign', { __x_campaign: v }] : null) },
     partner: { col: 't.partner_id', kind: 'sql', sql: (v) => (v === 'any' ? ['t.partner_id IS NOT NULL', {}] : /^\d+$/.test(v) ? ['t.partner_id = :__x_partner', { __x_partner: Number(v) }] : v === 'none' ? ['t.partner_id IS NULL', {}] : null) },
   },

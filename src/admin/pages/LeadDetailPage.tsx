@@ -34,7 +34,7 @@ interface Detail {
 
 const ACT_ICON: Record<string, typeof Phone> = { call: Phone, meeting: CalendarDays, note: MessageSquare, email: FileText, whatsapp: MessageSquare };
 
-const CHANNEL_NAME: Record<string, string> = { facebook: 'Facebook Lead Ads', instagram: 'Instagram Lead Ads', whatsapp: 'WhatsApp Business', '99acres': '99acres', magicbricks: 'MagicBricks', housing: 'Housing.com', nobroker: 'NoBroker', squareyards: 'Square Yards', opv: 'OPV Website', google_ads: 'Google Ads', linkedin: 'LinkedIn Lead Gen' };
+const CHANNEL_NAME: Record<string, string> = { facebook: 'Facebook Lead Ads', instagram: 'Instagram Lead Ads', whatsapp: 'WhatsApp Business', '99acres': '99acres', magicbricks: 'MagicBricks', housing: 'Housing.com', nobroker: 'NoBroker', squareyards: 'Square Yards', justdial: 'Justdial', opv: 'OPV Website', opvairealtytech: 'OPV AI Realty Tech', aarnainfra: 'Aarna Infra Website', google_ads: 'Google Ads', linkedin: 'LinkedIn Lead Gen' };
 
 export default function LeadDetailPage() {
   const { id } = useParams();

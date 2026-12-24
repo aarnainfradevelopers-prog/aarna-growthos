@@ -1,5 +1,5 @@
 -- =====================================================================================================================
--- Aarna CRM — the complete database in ONE file: structure + starting configuration (schema version crm-9).
+-- Aarna CRM — the complete database in ONE file: structure + starting configuration (schema version crm-10).
 -- A standalone real-estate CRM for PostgreSQL 15+ (Supabase or any Postgres).
 --
 -- Run it once on a new, EMPTY database:
@@ -850,7 +850,7 @@ CREATE UNIQUE INDEX uq_ledger_payroll_item ON ledger_entries (payroll_item_id) W
 -- Lead integrations, lead inbox and duplicate detection
 -- ---------------------------------------------------------------------
 CREATE TABLE integrations (
-  channel          varchar(20) PRIMARY KEY CHECK (channel IN ('meta','facebook','instagram','whatsapp','99acres','magicbricks','housing','nobroker','squareyards','opv','google_ads','linkedin','msg91','bland')),
+  channel          varchar(20) PRIMARY KEY CHECK (channel IN ('meta','facebook','instagram','whatsapp','99acres','magicbricks','housing','nobroker','squareyards','justdial','opv','opvairealtytech','aarnainfra','google_ads','linkedin','msg91','bland')),
   enabled          smallint     NOT NULL DEFAULT 0 CHECK (enabled IN (0,1)),
   settings         jsonb        NOT NULL DEFAULT '{}'::jsonb,   -- non-secret options (ids, assignment, project, field map)
   secrets          jsonb        NOT NULL DEFAULT '{}'::jsonb,   -- tokens; never sent to the browser
@@ -1145,7 +1145,7 @@ END $$;
 -- PART 2 · STARTING CONFIGURATION
 -- #####################################################################################################################
 
-INSERT INTO crm_meta (meta_key, value) VALUES ('schema_version', 'crm-9'), ('app', 'aarna-crm');
+INSERT INTO crm_meta (meta_key, value) VALUES ('schema_version', 'crm-10'), ('app', 'aarna-crm');
 
 -- ---------------------------------------------------------------------
 -- Permissions (module.action) — the Roles & Permissions screen groups them by module
@@ -1357,7 +1357,10 @@ INSERT INTO lead_sources (name, sort_order, is_active) VALUES
   ('NoBroker', 14, 1),
   ('Square Yards', 15, 1),
   ('LinkedIn', 16, 1),
-  ('OPV Website', 17, 1);
+  ('OPV Website', 17, 1),
+  ('Justdial', 18, 1),
+  ('OPV AI Realty Tech', 19, 1),
+  ('Aarna Infra Website', 20, 1);
 
 INSERT INTO pipeline_stages (name, kind, probability, color, sort_order, is_active) VALUES
   ('New', 'open', 10, '#94A3B8', 1, 1),
@@ -1412,6 +1415,6 @@ INSERT INTO leave_types (code, name, is_paid, monthly_credit, carry_forward, is_
 -- Lead integration channels — all off and unconfigured until set up in Lead Integrations
 -- ---------------------------------------------------------------------
 INSERT INTO integrations (channel) VALUES ('meta'), ('facebook'), ('instagram'), ('whatsapp'), ('99acres'), ('housing'), ('magicbricks'), ('nobroker'),
-  ('squareyards'), ('opv'), ('google_ads'), ('linkedin'), ('msg91'), ('bland');
+  ('squareyards'), ('justdial'), ('opv'), ('opvairealtytech'), ('aarnainfra'), ('google_ads'), ('linkedin'), ('msg91'), ('bland');
 
 COMMIT;

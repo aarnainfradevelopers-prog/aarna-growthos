@@ -36,9 +36,10 @@ If the database was created by an older version of the CRM, the app reports a sc
 in `/api/health` (it never changes the database itself).
 
 **Upgrading with live data:** back up first, then in Supabase › SQL Editor run, once each and in this order:
-- from v58 (schema crm-8): `database/upgrade_crm-8_to_crm-9.sql`
-- from v57 (schema crm-7): `database/upgrade_crm-7_to_crm-8.sql`, then `database/upgrade_crm-8_to_crm-9.sql`
-- from v55 / v56 (schema crm-6): `database/upgrade_crm-6_to_crm-7.sql`, `database/upgrade_crm-7_to_crm-8.sql`, then `database/upgrade_crm-8_to_crm-9.sql`
+- from v59 (schema crm-9): `database/upgrade_crm-9_to_crm-10.sql`
+- from v58 (schema crm-8): `database/upgrade_crm-8_to_crm-9.sql`, then `database/upgrade_crm-9_to_crm-10.sql`
+- from v57 (schema crm-7): `database/upgrade_crm-7_to_crm-8.sql`, `database/upgrade_crm-8_to_crm-9.sql`, then `database/upgrade_crm-9_to_crm-10.sql`
+- from v55 / v56 (schema crm-6): `database/upgrade_crm-6_to_crm-7.sql`, `database/upgrade_crm-7_to_crm-8.sql`, `database/upgrade_crm-8_to_crm-9.sql`, then `database/upgrade_crm-9_to_crm-10.sql`
 
 Each file runs in one transaction and keeps every existing record. Then deploy the new code. For an older schema, back up anything you need, run `database/drop_all.sql`, then
 `database/aarna_crm.sql`.

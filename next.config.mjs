@@ -19,6 +19,9 @@ const nextConfig = {
     config.resolve.extensionAlias = { ...(config.resolve.extensionAlias ?? {}), '.js': ['.ts', '.tsx', '.js'] };
     return config;
   },
+  async redirects() {
+    return [{ source: '/admin/integration', destination: '/admin/integrations', permanent: false }];
+  },
   async headers() {
     const common = [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

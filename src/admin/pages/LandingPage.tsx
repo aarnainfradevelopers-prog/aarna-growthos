@@ -4,7 +4,6 @@ import {
   LogIn, ShieldCheck, Trophy, UserCog, UserRound, Users, Wallet,
 } from 'lucide-react';
 import { Link } from '@/lib/router';
-import { useAuth } from '../auth';
 import { BrandMark } from '../ui/AdminLayout';
 
 const MODULES: { icon: typeof Users; title: string; text: string }[] = [
@@ -41,18 +40,6 @@ function LoginButton({ size = 'md', children = 'Login' }: { size?: 'md' | 'lg'; 
     >
       <LogIn className={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden />
       {children}
-    </Link>
-  );
-}
-
-function DashboardButton({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  return (
-    <Link
-      to="/admin/dashboard"
-      className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-brand-500 to-brand-600 font-semibold text-white shadow-cta transition hover:-translate-y-px hover:from-brand-600 hover:to-brand-700 ${size === 'lg' ? 'h-12 px-7 text-[0.95rem]' : 'h-10 px-5 text-sm'}`}
-    >
-      <LayoutDashboard className={size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'} aria-hidden />
-      Open Dashboard
     </Link>
   );
 }
@@ -106,12 +93,10 @@ function HeroArt() {
 }
 
 /**
- * "/" — the CRM home page and main landing page. Public, but shows no business data: it explains the CRM and
- * leads to the sign-in page. A signed-in user gets "Open dashboard" instead of "Login".
+ * "/" — the CRM home page and main landing page. Public, shows no business data, and always displays the
+ * Login / Login To CRM view matching the reference layout.
  */
 export default function LandingPage() {
-  const { user, ready } = useAuth();
-  const signedIn = ready && !!user;
   const year = new Date().getFullYear();
 
   return (
@@ -130,14 +115,7 @@ export default function LandingPage() {
           <nav aria-label="Home" className="flex items-center gap-2">
             <a href="#modules" className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink-muted hover:bg-white/60 hover:text-ink md:inline-block">Modules</a>
             <a href="#security" className="hidden rounded-full px-3 py-2 text-sm font-medium text-ink-muted hover:bg-white/60 hover:text-ink md:inline-block">Security</a>
-            {signedIn ? (
-              <>
-                <span className="hidden text-sm text-ink-muted lg:inline">Signed In As <span className="font-medium text-ink">{user!.name}</span></span>
-                <DashboardButton />
-              </>
-            ) : (
-              <LoginButton />
-            )}
+            <LoginButton />
           </nav>
         </div>
       </header>
@@ -155,8 +133,8 @@ export default function LandingPage() {
               Aarna CRM Keeps Your Sales Team On Top Of Enquiries, Follow-Ups, Site Visits, Bookings And Collections — With A Live Dashboard For The Whole Pipeline.
             </p>
             <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              {signedIn ? <DashboardButton size="lg" /> : <LoginButton size="lg">Login To CRM</LoginButton>}
-              <p className="text-[0.82rem] text-ink-soft">{signedIn ? `Signed In As ${user!.name} · ${user!.roleName}` : 'Authorised Staff Only. Your Administrator Creates Your Account.'}</p>
+              <LoginButton size="lg">Login To CRM</LoginButton>
+              <p className="text-[0.82rem] text-ink-soft">Authorised Staff Only. Your Administrator Creates Your Account.</p>
             </div>
           </div>
           <HeroArt />
@@ -187,7 +165,7 @@ export default function LandingPage() {
                 <h2 className="mt-2 font-display text-[1.6rem] font-semibold tracking-tight">Private By Design</h2>
                 <p className="mt-2 text-ink-muted">Only Signed-In Staff Can Open The CRM, And Each Role Sees Only The Modules It Is Allowed To Use.</p>
               </div>
-              {!signedIn && <LoginButton size="lg">Login To CRM</LoginButton>}
+              <LoginButton size="lg">Login To CRM</LoginButton>
             </div>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {SECURITY.map(({ icon: Icon, title, text }) => (
@@ -205,8 +183,8 @@ export default function LandingPage() {
       <footer className="mx-auto max-w-6xl px-4 pb-8 sm:px-6">
         <div className="glass flex flex-col items-center justify-between gap-3 rounded-card px-5 py-4 text-[0.8rem] text-ink-soft sm:flex-row">
           <p>© {year} Aarna CRM · For Authorised Staff</p>
-          <Link to={signedIn ? '/admin/dashboard' : '/admin/login'} className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
-            {signedIn ? 'Open Dashboard' : 'Staff Login'} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          <Link to="/admin/login" className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline">
+            Staff Login <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </Link>
         </div>
       </footer>

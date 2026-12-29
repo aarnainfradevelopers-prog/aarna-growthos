@@ -90,12 +90,12 @@ export function DataTable<T>({
   if (error) return <ErrorState message={error.message} onRetry={onRetry} className="my-4" />;
   return (
     <div className="glass overflow-x-auto rounded-card">
-      <table className="w-full min-w-[720px] border-collapse text-left text-[0.8125rem]">
+      <table className="w-full min-w-[680px] border-collapse text-left text-[0.8125rem] lg:min-w-0">
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr className="hairline border-b bg-white/40">
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cn('whitespace-nowrap px-4 py-2.5 text-[0.7rem] font-semibold tracking-[0.01em] text-ink-soft', c.className)}>
+              <th key={c.key} scope="col" className={cn('whitespace-nowrap px-2.5 py-2.5 text-[0.7rem] font-semibold tracking-[0.01em] text-ink-soft first:pl-4 last:pr-4', c.className)}>
                 {c.header}
               </th>
             ))}
@@ -106,7 +106,7 @@ export function DataTable<T>({
             ? Array.from({ length: 6 }, (_, i) => (
                 <tr key={i}>
                   {columns.map((c) => (
-                    <td key={c.key} className="px-4 py-3">
+                    <td key={c.key} className="px-2.5 py-3 first:pl-4 last:pr-4">
                       <Skeleton className="h-4 w-full max-w-[10rem]" />
                     </td>
                   ))}
@@ -115,7 +115,7 @@ export function DataTable<T>({
             : rows?.map((row) => (
                 <tr key={rowKey(row)} className={cn('align-middle transition-colors hover:bg-white/60', highlight != null && String(rowKey(row)) === String(highlight) && 'bg-brand-50/70')}>
                   {columns.map((c) => (
-                    <td key={c.key} className={cn('px-4 py-2.5', c.className)}>
+                    <td key={c.key} className={cn('px-2.5 py-2.5 first:pl-4 last:pr-4', c.className)}>
                       {c.render(row)}
                     </td>
                   ))}

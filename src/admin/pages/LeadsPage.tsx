@@ -53,15 +53,27 @@ export default function LeadsPage() {
   const fields = useMemo(() => leadFields(can('leads.assign'), can('partners.create') || can('partners.edit')), [can]);
 
   const columns: Column<Lead>[] = useMemo(() => [
-    { key: 'name', header: 'Lead', render: (l) => <Main title={l.name} sub={[l.city, l.email].filter(Boolean).join(' · ')} to={`/admin/leads/${l.id}`} /> },
-    { key: 'phone', header: 'Phone', render: (l) => <PhoneCell phone={l.phone} /> },
-    { key: 'stage', header: 'Stage', render: (l) => <StageBadge name={l.stage_name} color={l.stage_color} kind={l.stage_kind} /> },
-    { key: 'interest', header: 'Interest', render: (l) => <Main title={l.project_name ?? <Muted>Any Project</Muted>} sub={[label(l.property_type), budget(l.budget_min, l.budget_max)].filter(Boolean).join(' · ')} /> },
-    { key: 'source', header: 'Source', render: (l) => <Main title={<Muted>{l.partner_name ? `CP · ${l.partner_name}` : l.source_name}</Muted>} sub={(l.enquiry_count ?? 1) > 1 ? `${l.enquiry_count} Enquiries` : l.partner_code ?? undefined} /> },
-    { key: 'priority', header: 'Priority', render: (l) => <Status value={l.priority} /> },
-    { key: 'assigned', header: 'Assigned', render: (l) => <Muted>{l.assigned_name ?? 'Unassigned'}</Muted> },
-    { key: 'next', header: 'Next Follow-Up', render: (l) => (l.next_task_at ? <DateTimeCell v={l.next_task_at} overdue={(parseDate(l.next_task_at)?.getTime() ?? 0) < Date.now()} /> : <Muted>None</Muted>) },
-    { key: 'created', header: 'Added', render: (l) => <DateCell v={l.created_at} /> },
+    { key: 'name', header: 'Lead', className: 'max-w-[200px] xl:max-w-[230px]', render: (l) => <Main title={l.name} sub={[l.city, l.email].filter(Boolean).join(' · ')} to={`/admin/leads/${l.id}`} /> },
+    { key: 'phone', header: 'Phone', className: 'whitespace-nowrap', render: (l) => <PhoneCell phone={l.phone} /> },
+    { key: 'stage', header: 'Stage', className: 'whitespace-nowrap', render: (l) => (
+      <div className="flex flex-col items-start gap-1">
+        <StageBadge name={l.stage_name} color={l.stage_color} kind={l.stage_kind} />
+        <Status value={l.priority} />
+      </div>
+    ) },
+    { key: 'interest', header: 'Interest / Owner', className: 'max-w-[155px]', render: (l) => (
+      <Main
+        title={l.project_name ?? <Muted>Any Project</Muted>}
+        sub={[l.assigned_name ?? 'Unassigned', label(l.property_type), budget(l.budget_min, l.budget_max)].filter(Boolean).join(' · ')}
+      />
+    ) },
+    { key: 'source', header: 'Source', className: 'max-w-[155px]', render: (l) => <Main title={<Muted>{l.partner_name ? `CP · ${l.partner_name}` : l.source_name}</Muted>} sub={(l.enquiry_count ?? 1) > 1 ? `${l.enquiry_count} Enquiries` : l.partner_code ?? undefined} /> },
+    { key: 'next', header: 'Follow-Up / Added', className: 'whitespace-nowrap', render: (l) => (
+      <div className="leading-snug">
+        <div>{l.next_task_at ? <DateTimeCell v={l.next_task_at} overdue={(parseDate(l.next_task_at)?.getTime() ?? 0) < Date.now()} /> : <Muted>No Follow-Up</Muted>}</div>
+        <div className="text-xs text-ink-soft">Added <DateCell v={l.created_at} /></div>
+      </div>
+    ) },
   ], []);
 
   return (

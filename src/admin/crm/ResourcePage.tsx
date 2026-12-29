@@ -137,9 +137,9 @@ export function ResourcePage<T extends { id: number }>(cfg: ResourceConfig<T>) {
       {
         key: '__actions',
         header: 'Actions',
-        className: 'w-px text-right',
+        className: 'w-px whitespace-nowrap text-right',
         render: (row: T) => (
-          <div className="flex items-center justify-end gap-1">
+          <div className="flex items-center justify-end gap-0.5">
             {cfg.rowActions?.(row, changed)}
             {canEdit && (!cfg.canEdit || cfg.canEdit(row)) && (
               <button type="button" onClick={() => (cfg.onEdit ? cfg.onEdit(row) : setEditing(row))} className="grid h-8 w-8 place-items-center rounded-plate text-ink-soft hover:bg-white hover:text-brand-700" aria-label={`Edit ${cap(cfg.singular)}`} title="Edit">

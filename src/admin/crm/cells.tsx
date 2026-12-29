@@ -11,11 +11,11 @@ export function Main({ title, sub, to }: { title: ReactNode; sub?: ReactNode; to
   return (
     <div className="min-w-0">
       {to ? (
-        <Link to={to} className="font-medium text-ink hover:text-brand-700 hover:underline">
+        <Link to={to} className="block truncate font-medium text-ink hover:text-brand-700 hover:underline">
           {title}
         </Link>
       ) : (
-        <span className="font-medium text-ink">{title}</span>
+        <span className="block truncate font-medium text-ink">{title}</span>
       )}
       {sub ? <p className="truncate text-xs text-ink-soft">{sub}</p> : null}
     </div>
